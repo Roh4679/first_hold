@@ -1,4 +1,5 @@
-import { flightText, timeDiffText, riskText } from '../utils/format.js'
+import { flightText, timeDiffText, placeNotice, shortRiskText } from '../utils/format.js'
+import RiskWarning from './RiskWarning.jsx'
 
 const WIDTH = 300
 const GAP = 14
@@ -15,10 +16,11 @@ export default function CountryTooltip({ name, data, status, x, y }) {
         top: y + GAP,
         width: WIDTH,
         padding: '10px 12px',
-        background: '#fffbe6',
-        border: '1px solid #e8dfb0',
-        borderRadius: 6,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+        // 앱 전체와 같은 흰 카드 (Astryx 테마 색을 쓰고, 없으면 흰색)
+        background: 'var(--color-background-surface, #fff)',
+        border: '1px solid rgba(0,0,0,0.08)',
+        borderRadius: 8,
+        boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
         fontSize: 13,
         lineHeight: 1.6,
         pointerEvents: 'none',
@@ -29,10 +31,12 @@ export default function CountryTooltip({ name, data, status, x, y }) {
         {data?.iso2 && <img src={`https://flagcdn.com/w40/${data.iso2}.png`} alt="" width={24} />}
         {name}
       </div>
-      {status === 'danger' && <div>여행경보 {data.risk.level}단계 · 정보를 제공하지 않아요</div>}
+      {status !== 'ok' && <div>{placeNotice({ data, status }).detail}</div>}
       {status === 'ok' && (
         <>
-          <div>{riskText(data.risk)}</div>
+          <RiskWarning country={data} compact />
+          {/* 메모지는 누를 수 없으니 밑줄·↗ 없이 짧게. 날짜·지역 설명은 상세 창에서 */}
+          <div>{shortRiskText(data.risk)}</div>
           <div>{flightText(data.flight)}</div>
           <div>{timeDiffText(data.timeDiff, data.dstTimeDiff)}</div>
         </>

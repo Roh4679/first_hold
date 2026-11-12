@@ -1,75 +1,56 @@
-import { useEffect, useRef, useState } from 'react'
-import { geoNaturalEarth1, geoPath, geoCentroid } from 'd3-geo'
-import { feature } from 'topojson-client'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { zoom, zoomIdentity } from 'd3-zoom'
 import { select } from 'd3-selection'
-import world from 'world-atlas/countries-110m.json'
 import { useToast } from '@astryxdesign/core/Toast'
 import { Button } from '@astryxdesign/core/Button'
-import countries from '../data/countries.json'
-import { COLORS, PIN_COLOR, BUBBLE_RADIUS, MAX_ZOOM, ZOOM_STEP } from '../config.js'
-import { countryStatus } from '../utils/countryStatus.js'
-import { countryName } from '../utils/countryName.js'
+import {
+  COLORS, RISK_COLORS, PIN_COLORS, PIN_SMALL, MAX_ZOOM, ZOOM_STEP, DANGER_HATCH,
+  TOUCH_QUERY, PORTRAIT_CENTER, TOUCH_HIT_RADIUS, FOCUS_ZOOM,
+} from '../config.js'
+import { useMedia } from '../utils/useMedia.js'
+import { WIDTH, HEIGHT, projection, shapes, pins, PIN_PATH } from '../utils/places.js'
+import { placeNotice } from '../utils/format.js'
 import CountryTooltip from './CountryTooltip.jsx'
 
-const WIDTH = 960
-const HEIGHT = 460
-const ANTARCTICA = '010'
+// 여행경보 단계별 색. 정보를 제공하지 않는 나라(3·4)는 빗금 무늬 (넓은 나라가 너무 무겁게 보이지 않게)
+const HATCHED = [3, 4]
+const fillOf = (tone) => (HATCHED.includes(tone) ? `url(#hatch-${tone})` : (COLORS[tone] ?? RISK_COLORS[tone]))
 
-// 본국과 기후·입국 정보가 다른 해외 영토를 따로 떼어낸다 (지도 데이터에서는 본국 모양에 붙어 있음)
-const OVERSEAS = [{ from: '250', id: '254', name: 'French Guiana', isPart: ([lon]) => lon < -30 }]
-
-function splitOverseas(features) {
-  return features.flatMap((f) => {
-    const rule = OVERSEAS.find((r) => r.from === f.id)
-    if (!rule) return [f]
-    const polygons = f.geometry.coordinates
-    const isPart = (c) => rule.isPart(geoCentroid({ type: 'Polygon', coordinates: c }))
-    return [
-      { ...f, geometry: { type: 'MultiPolygon', coordinates: polygons.filter((c) => !isPart(c)) } },
-      { type: 'Feature', id: rule.id, properties: { name: rule.name }, geometry: { type: 'MultiPolygon', coordinates: polygons.filter(isPart) } },
-    ]
-  })
+// 처음(과 '원래대로') 보여줄 위치. 세로 화면이면 지도가 가운데 가는 띠로만 보이므로,
+// 화면 높이를 채우도록 확대하고 아시아(PORTRAIT_CENTER)를 가운데 둔다
+function startTransform(svgEl) {
+  const { width, height } = svgEl.getBoundingClientRect()
+  if (height <= width) return zoomIdentity
+  const visibleHeight = (height * WIDTH) / width // 화면에 보이는 높이 (지도 좌표)
+  const k = Math.min(visibleHeight / HEIGHT, MAX_ZOOM)
+  const [px, py] = projection(PORTRAIT_CENTER)
+  return zoomIdentity.translate(WIDTH / 2 - k * px, HEIGHT / 2 - k * py).scale(k)
 }
 
-const features = splitOverseas(feature(world, world.objects.countries).features.filter((f) => f.id !== ANTARCTICA))
-const projection = geoNaturalEarth1().fitSize([WIDTH, HEIGHT], { type: 'FeatureCollection', features })
-const path = geoPath(projection)
-const dataById = Object.fromEntries(countries.map((c) => [c.id, c]))
+// 검색으로 고른 장소로 확대·이동할 위치. 나라 모양이면 화면에 꽉 차게, 작은 나라 핀이면 FOCUS_ZOOM배
+function focusTransform(place) {
+  let k = FOCUS_ZOOM.point
+  let [cx, cy] = place.point ?? [0, 0]
+  if (place.bounds) {
+    const [[x0, y0], [x1, y1]] = place.bounds
+    k = FOCUS_ZOOM.fill / Math.max((x1 - x0) / WIDTH, (y1 - y0) / HEIGHT)
+    ;[cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2]
+  }
+  k = Math.min(Math.max(k, 1), MAX_ZOOM) // 지도보다 큰 나라(러시아 등)도 더 줄이지 않는다
+  // 드래그할 때(translateExtent)처럼 지도 밖 빈 곳이 보이지 않게 이동 범위를 막는다. k=1이면 처음 위치 그대로
+  const clamp = (v, size) => Math.min(0, Math.max(size - k * size, v))
+  return zoomIdentity.translate(clamp(WIDTH / 2 - k * cx, WIDTH), clamp(HEIGHT / 2 - k * cy, HEIGHT)).scale(k)
+}
 
-// 렌더할 때마다 다시 계산하지 않도록 미리 만들어 둔다
-const shapes = features.map((f, i) => {
-  const data = dataById[f.id]
-  return { key: f.id ?? `noid-${i}`, d: path(f), name: countryName(f), data, status: countryStatus(data) }
-})
 
-// 지도에 없거나 너무 작은 나라는 버블이 곧 그 나라의 모양이다
-const bubbles = countries
-  .filter((c) => c.bubble)
-  .map((c) => ({
-    key: `bubble-${c.iso2}`,
-    name: c.name,
-    data: c,
-    status: countryStatus(c),
-    point: projection(c.pin),
-    r: c.bubble.radius ?? BUBBLE_RADIUS,
-    offset: c.bubble.offset ?? [0, 0],
-  }))
-
-// 데이터를 볼 수 있는 나라에만 핀 (버블이 있는 나라는 버블이 대신한다)
-const pins = shapes
-  .filter((s) => s.status === 'ok' && s.data.pin && !s.data.bubble)
-  .map((s) => ({ shape: s, point: projection(s.data.pin) }))
-
-const PIN_PATH = 'M0,0 C-3,-5 -6,-8 -6,-12 A6,6 0 1,1 6,-12 C6,-8 3,-5 0,0Z'
-
-export default function WorldMap({ onSelect, isZoomEnabled = true, controlsRight = 12 }) {
+export default function WorldMap({ ref, onSelect, isZoomEnabled = true, controlsRight = 12, controlsAtTop = false }) {
   const toast = useToast()
   const [hover, setHover] = useState(null)
   const [transform, setTransform] = useState(zoomIdentity)
   const svgRef = useRef(null)
   const zoomRef = useRef(null)
   const enabledRef = useRef(isZoomEnabled)
+  const isTouch = useMedia(TOUCH_QUERY)
   enabledRef.current = isZoomEnabled
 
   useEffect(() => {
@@ -81,24 +62,36 @@ export default function WorldMap({ onSelect, isZoomEnabled = true, controlsRight
       .filter((e) => enabledRef.current && (!e.ctrlKey || e.type === 'wheel') && !e.button)
       .on('zoom', (e) => setTransform(e.transform))
     svg.call(zoomRef.current).on('dblclick.zoom', null) // 두 번 클릭 확대 끔
+    zoomRef.current.transform(svg, startTransform(svgRef.current))
     return () => svg.on('.zoom', null)
   }, [])
 
   const zoomBy = (k) => zoomRef.current.scaleBy(select(svgRef.current), k)
-  const resetZoom = () => zoomRef.current.transform(select(svgRef.current), zoomIdentity)
+  const resetZoom = () => zoomRef.current.transform(select(svgRef.current), startTransform(svgRef.current))
 
+  // 메모지는 마우스에서만 띄운다 (터치는 누르면 바로 상세 창이 열리므로)
+  const buttonSize = isTouch ? 'md' : 'sm'
+  const hoverAt = (s) => (e) => e.pointerType === 'mouse' && setHover({ shape: s, x: e.clientX, y: e.clientY })
   const hoverProps = (s) => ({
-    onMouseMove: (e) => setHover({ shape: s, x: e.clientX, y: e.clientY }),
+    onPointerMove: hoverAt(s),
     onClick: () => handleClick(s),
     style: { cursor: 'pointer' },
   })
 
-  function handleClick({ name, data, status }) {
-    if (status === 'ok') return onSelect?.(data)
-    const body =
-      status === 'danger'
-        ? `${name} · 여행경보 ${data.risk.level}단계 · 정보를 제공하지 않아요`
-        : `${name} · 곧 추가될 예정이에요~`
+  // 나라 검색에서 고르면: 그 나라로 확대·이동한 뒤 지도에서 누른 것과 똑같이 동작한다
+  useImperativeHandle(ref, () => ({
+    focus(place) {
+      zoomRef.current.transform(select(svgRef.current), focusTransform(place))
+      handleClick(place)
+    },
+  }))
+
+  function handleClick(place) {
+    if (place.status === 'ok') return onSelect?.(place.data)
+    // 상세 창 대신 토스트. 여행경보가 있으면 토스트를 누르면 해외안전여행 페이지가 새 탭으로 열린다
+    const { detail, url } = placeNotice(place)
+    const text = `${place.name} · ${detail}`
+    const body = url ? <a href={url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{text}</a> : text
     toast({ body, uniqueID: 'map-click' })
   }
 
@@ -110,10 +103,26 @@ export default function WorldMap({ onSelect, isZoomEnabled = true, controlsRight
         style={{ width: '100%', height: '100%', display: 'block', background: COLORS.ocean }}
         onMouseLeave={() => setHover(null)}
       >
+        <defs>
+          {/* 확대 배율만큼 줄여서 빗금 간격·굵기가 화면 기준으로 그대로 보이게 한다 */}
+          {HATCHED.map((tone) => (
+            <pattern
+              key={tone}
+              id={`hatch-${tone}`}
+              patternUnits="userSpaceOnUse"
+              width={DANGER_HATCH.gap}
+              height={DANGER_HATCH.gap}
+              patternTransform={`scale(${1 / transform.k}) rotate(45)`}
+            >
+              <rect width={DANGER_HATCH.gap} height={DANGER_HATCH.gap} fill={RISK_COLORS[tone].base} />
+              <line x1={0} y1={0} x2={0} y2={DANGER_HATCH.gap} stroke={RISK_COLORS[tone].hatch} strokeWidth={DANGER_HATCH.width} />
+            </pattern>
+          ))}
+        </defs>
         {/* 확대해도 선 두께는 그대로 (non-scaling-stroke) */}
         <g transform={transform.toString()}>
           {shapes.map((s) => (
-            <path key={s.key} d={s.d} fill={COLORS[s.status]} stroke={COLORS.border} strokeWidth={0.5} vectorEffect="non-scaling-stroke" {...hoverProps(s)} />
+            <path key={s.key} d={s.d} fill={fillOf(s.tone)} stroke={COLORS.border} strokeWidth={0.5} vectorEffect="non-scaling-stroke" {...hoverProps(s)} />
           ))}
           {/* 이웃 나라에 가려지지 않게 테두리를 맨 위에 한 번 더 그린다 */}
           {hover?.shape.d && (
@@ -121,42 +130,30 @@ export default function WorldMap({ onSelect, isZoomEnabled = true, controlsRight
           )}
         </g>
 
-        {/* 핀과 버블은 줌 그룹 밖에 그려서 확대해도 크기가 일정하다 */}
-        {pins.map(({ shape, point }) => {
+        {/* 핀은 줌 그룹 밖에 그려서 확대해도 크기가 일정하다. 색으로 상태를 구분한다 (작은 나라는 데이터가 없거나 위험해도 핀으로 표시) */}
+        {pins.map(({ place, point, offset }) => {
+          const pinScale = transform.k < PIN_SMALL.untilZoom ? PIN_SMALL.scale : 1
           const [x, y] = transform.apply(point)
+          const [px, py] = [x + offset[0], y + offset[1]]
+          const moved = offset[0] !== 0 || offset[1] !== 0
           return (
-            <g key={`pin-${shape.key}`} transform={`translate(${x},${y})`} {...hoverProps(shape)}>
-              <path d={PIN_PATH} fill={PIN_COLOR} stroke="#fff" strokeWidth={1} />
-              <circle cy={-12} r={2.2} fill="#fff" />
-            </g>
-          )
-        })}
-        {bubbles.map((b) => {
-          const [x, y] = transform.apply(b.point)
-          const [cx, cy] = [x + b.offset[0], y + b.offset[1]]
-          const hovered = hover?.shape === b
-          return (
-            <g key={b.key}>
-              {(b.offset[0] !== 0 || b.offset[1] !== 0) && <line x1={x} y1={y} x2={cx} y2={cy} stroke={COLORS.hoverBorder} strokeWidth={0.8} />}
-              <circle
-                cx={cx}
-                cy={cy}
-                r={b.r}
-                fill={COLORS[b.status]}
-                stroke={COLORS.hoverBorder}
-                strokeWidth={hovered ? 2 : 1}
-                style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.4))', cursor: 'pointer' }}
-                onMouseMove={(e) => setHover({ shape: b, x: e.clientX, y: e.clientY })}
-                onClick={() => handleClick(b)}
-              />
+            <g key={`pin-${place.key}`}>
+              {/* 이웃 핀과 겹쳐서 옮긴 핀은 원래 위치까지 선을 긋는다 */}
+              {moved && <line x1={x} y1={y} x2={px} y2={py} stroke={COLORS.hoverBorder} strokeWidth={0.8} />}
+              {moved && <circle cx={x} cy={y} r={1.5} fill={COLORS.hoverBorder} />}
+              <g transform={`translate(${px},${py}) scale(${pinScale})`} {...hoverProps(place)}>
+                <path d={PIN_PATH} fill={PIN_COLORS[place.tone]} stroke="#fff" strokeWidth={1} />
+                <circle cy={-12} r={2.2} fill="#fff" />
+                {isTouch && <circle cy={-10} r={TOUCH_HIT_RADIUS} fill="transparent" />}
+              </g>
             </g>
           )
         })}
       </svg>
-      <div style={{ position: 'absolute', right: controlsRight, bottom: 12, display: 'flex', gap: 6, transition: 'right 0.2s' }}>
-        <Button label="지도 확대" size="sm" elevation="low" onClick={() => zoomBy(ZOOM_STEP)}>+</Button>
-        <Button label="지도 축소" size="sm" elevation="low" onClick={() => zoomBy(1 / ZOOM_STEP)}>−</Button>
-        <Button label="지도 원래대로" size="sm" elevation="low" onClick={resetZoom}>원래대로</Button>
+      <div style={{ position: 'absolute', right: controlsRight, [controlsAtTop ? 'top' : 'bottom']: 12, display: 'flex', gap: 6, transition: 'right 0.2s' }}>
+        <Button label="지도 확대" size={buttonSize} elevation="low" onClick={() => zoomBy(ZOOM_STEP)}>+</Button>
+        <Button label="지도 축소" size={buttonSize} elevation="low" onClick={() => zoomBy(1 / ZOOM_STEP)}>−</Button>
+        <Button label="지도 원래대로" size={buttonSize} elevation="low" onClick={resetZoom}>원래대로</Button>
       </div>
       {hover && (
         <CountryTooltip name={hover.shape.name} data={hover.shape.data} status={hover.shape.status} x={hover.x} y={hover.y} />
