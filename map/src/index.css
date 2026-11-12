@@ -1,0 +1,17 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+
+/* 기후 막대: 폭이 좁으면 '1월' 대신 '1'만 보인다 (읽어주는 이름은 버튼의 aria-label '1월') */
+.climate-months { container-type: inline-size; }
+.climate-month::after { content: '월'; }
+@container (max-width: 400px) {
+  .climate-month::after { content: none; }
+}
+
+/* 상세 창 요약 카드: 4칸 한 줄, 좁으면 2×2 */
+.summary { container-type: inline-size; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 520px) {
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

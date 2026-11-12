@@ -1,0 +1,16 @@
+/* 일정표 화면 배치: 보관함 | 표 | 메모. 좁으면(900px 미만) 위아래로 */
+.plan-body { display: grid; grid-template-columns: 200px minmax(0, 1fr) 240px; gap: 16px; padding: 16px; align-items: start; }
+@media (max-width: 899px) {
+  .plan-body { grid-template-columns: minmax(0, 1fr); }
+}
+.plan-box { border: 1px solid var(--tk-border); border-radius: 8px; padding: 12px; background: var(--tk-surfaceMuted); }
+.plan-table-wrap { overflow-x: auto; border: 1px solid var(--tk-border); border-radius: 8px; background: var(--tk-surface); }
+.plan-head { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; background: var(--tk-surfaceSub); border-left: 1px solid var(--tk-border); border-bottom: 1px solid var(--tk-borderStrong); }
+/* 블록 아래쪽 끝 손잡이 (길이 바꾸기). 올리면 짧은 막대가 보인다 */
+.plan-resize { position: absolute; left: 0; right: 0; bottom: -3px; height: 8px; cursor: ns-resize; touch-action: none; }
+.plan-resize:hover::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 24px; height: 3px; margin-left: -12px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); }
+/* 준비물 블록의 고치기·삭제 버튼: 마우스를 올리거나 키보드 초점이 가면 블록 오른쪽 위에 작게 */
+.pack-actions { position: absolute; top: -10px; right: -6px; display: none; gap: 2px; z-index: 2; }
+.pack-item:hover .pack-actions,
+.pack-item:focus-within .pack-actions { display: flex; }
+.pack-actions button { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: var(--tk-card-border); background: var(--tk-surface); box-shadow: var(--tk-shadow); cursor: pointer; }
