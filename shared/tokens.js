@@ -1,5 +1,5 @@
 // 디자인 토큰: 지도(map)와 일정표(plan)가 같이 쓰는 공통 색·모양. 값은 여기서만 바꾼다
-// (지도 위험도 색은 map/src/config.js, 블록 8색은 plan/src/config.js에 따로 둔다)
+// (지도 위험도 색은 map/src/config.js, 블록 9색은 plan/src/config.js에 따로 둔다)
 // JS 인라인 스타일과 PNG(canvas)는 이 값을 직접 쓰고, CSS 파일은 applyTokens()가 만든 --tk-* 변수를 쓴다
 
 export const COLOR = {

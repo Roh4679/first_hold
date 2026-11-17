@@ -8,7 +8,7 @@ export const MAX_DAYS = 30
 export const ROW_PX = 22 // 30분 칸 하나의 높이 (화면 px)
 export const DEFAULT_DURATION = 60 // 새 블록 기본 길이 (분)
 
-// 블록 색 8가지 (데이터에는 번호 0~7로 저장). 밝은 바탕 + 진한 테두리라 검은 글씨가 잘 보인다
+// 블록 색 9가지 (데이터에는 번호 0~8로 저장, 새 색은 맨 뒤에만 붙인다). 밝은 바탕 + 진한 테두리라 검은 글씨가 잘 보인다
 export const BLOCK_COLORS = [
   { name: '빨강', bg: '#ffd9d6', border: '#e57368' },
   { name: '주황', bg: '#ffe6c7', border: '#e8964a' },
@@ -18,6 +18,7 @@ export const BLOCK_COLORS = [
   { name: '파랑', bg: '#d6defe', border: '#5a74d8' },
   { name: '보라', bg: '#e8dafe', border: '#9068d6' },
   { name: '분홍', bg: '#fbd9ec', border: '#d0609f' },
+  { name: '연회색', bg: '#ececec', border: '#9e9e9e' },
 ]
 
 // 준비물 (메모 아래 칸)

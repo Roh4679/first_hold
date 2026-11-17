@@ -113,7 +113,7 @@ npm run astryx -- component --list
 - **색 사용 원칙**
   - **초록~빨강은 위험도에만** 쓴다: 지도 나라 색, 핀, 범례, 경고 띠. (`map/src/config.js`의 `RISK_COLORS`, `PIN_COLORS`, `WARNING_COLORS`)
   - **파랑~빨강은 기온에만** 쓴다: 기후 막대, 추천 결과 기온 배지. (`TEMP_COLORS`)
-  - 일정표 **블록 8색**은 블록에만 쓴다. (`plan/src/config.js`의 `BLOCK_COLORS`)
+  - 일정표 **블록 9색**은 블록에만 쓴다. (`plan/src/config.js`의 `BLOCK_COLORS`)
   - 그 밖의 안내는 대표색 연한 바탕(확인이 필요한 안내)이나 연회색(괜찮다는 안내)으로. 비행시간·분위기 배지는 연회색(`Badge variant="neutral"`).
   - **코드에 색을 직접 적지 않는다.** 공통 색(글자, 선, 바탕, 안내 박스, 카드 그림자)은 `shared/tokens.js`의 `COLOR`, `CARD`에서 가져다 쓴다. JS 인라인 스타일·PNG는 직접, CSS 파일은 `--tk-*` 변수(`applyTokens()`)로.
 - **흰 카드**: 지도 위에 떠 있는 요소(툴바, 범례, 안내 문구, 확대 버튼)와 일정표 머리말은 모두 같은 흰 카드(`cardStyle`: 모서리 10px, 같은 그림자, 옅은 테두리).
@@ -485,7 +485,7 @@ trip_help_web/
     ├── PackingList.jsx, PackDialog.jsx, packing.js   # 준비물 칸(알약 블록, 챙김, 칸 안 순서 바꾸기), 입력 창, 순수 함수 + 시험
     ├── exportPng.js           # 데이터로 직접 그리는 PNG (canvas) + 크기 계산 시험
     ├── time.js                # 시각·날짜·길이 문구 + 시험
-    ├── config.js              # 30분 칸, 6:00~1:00, 최대 오전 6:00, 블록 8색 등 기준값
+    ├── config.js              # 30분 칸, 6:00~1:00, 최대 오전 6:00, 블록 9색 등 기준값
     └── plan.css
 ```
 
