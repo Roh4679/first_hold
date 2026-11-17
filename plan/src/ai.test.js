@@ -24,6 +24,10 @@ const plan = { startDate: '2026-11-13', days: 5 }
 const q = buildPrompt({ country: '일본', city: '요코하마', wants: ['카페', '야경'], time: 'night' }, plan)
 assert.ok(q.startsWith('요코하마(일본) 5일 여행 일정을 짜줘.\n날짜: 11월 13일(금) ~ 11월 17일(화)\n하고 싶은 것: 카페, 야경\n활동 시간: 11:00~24:00 사이'))
 assert.ok(!/\{\w+\}/.test(q)) // 안 채운 자리 없음
+assert.ok(q.includes('가볍게.\n\n[답 형식')) // 밀도를 안 고르면(보통) 지시 줄 없음
+const relaxed = buildPrompt({ country: '일본', city: '요코하마', wants: [], time: 'any', pace: 'relaxed' }, plan)
+assert.ok(relaxed.includes('가볍게.\n일정은 여유롭게: 하루에 갈 곳은 3~4곳만')) // 여유롭게: 지시 줄 추가
+assert.ok(relaxed.includes('넉넉하게.\n\n[답 형식'))
 const any = buildPrompt({ country: '일본', city: '도쿄', wants: [], time: undefined }, { startDate: '2026-12-30', days: 3 })
 assert.ok(any.includes('하고 싶은 것: 골고루'))
 assert.ok(any.includes('활동 시간: 08:00~24:00 사이')) // 기본 = 상관없음
@@ -31,8 +35,8 @@ assert.ok(any.includes('12월 30일(수) ~ 1월 1일(금)')) // 해가 넘어가
 
 // 주소: 보통 질문은 들어가고, 너무 길면 null
 const url = buildChatGptUrl(q)
-assert.ok(url.startsWith('https://chatgpt.com/?q='))
-assert.equal(decodeURIComponent(url.split('?q=')[1]), q)
+assert.ok(url.startsWith('https://chatgpt.com/?temporary-chat=true&q=')) // 항상 임시 채팅
+assert.equal(new URL(url).searchParams.get('q'), q)
 assert.equal(buildChatGptUrl(q, 100), null)
 
 // ---- 답 읽기 (parsePlan) ----

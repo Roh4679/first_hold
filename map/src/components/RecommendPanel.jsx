@@ -6,7 +6,7 @@ import { Button } from '@astryxdesign/core/Button'
 import { DrawerHeader } from '@astryxdesign/core/Drawer'
 import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout'
 import moodList from '../data/moods.json'
-import { SEASON_MONTHS } from '../utils/season.js'
+import { QUARTER_MONTHS, LOCAL_SEASONS, LOCAL_SEASON_HINT, monthsLabel } from '../utils/season.js'
 import RecommendResult from './RecommendResult.jsx'
 import { COLOR } from '../../../shared/tokens.js'
 import { Icon } from '@astryxdesign/core/Icon'
@@ -18,7 +18,8 @@ const row = { display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }
 // 결과(results)는 조건 아래에 카드 목록으로. 카드를 누르면 onSelect(나라) → 상세 창, 조건을 바꾸면 onConditionsChange → 결과를 지운다
 export default function RecommendPanel({ results, onSubmit, onConditionsChange, onSelect, onClose }) {
   const [maxHours, setMaxHours] = useState(20)
-  const [seasons, setSeasons] = useState([])
+  const [quarters, setQuarters] = useState([]) // 언제 가는지
+  const [localSeasons, setLocalSeasons] = useState([]) // 그곳이 그때 어떤 계절이면 좋은지
   const [avoidRain, setAvoidRain] = useState(false)
   const [moods, setMoods] = useState([])
   // 조건을 바꿀 때마다 이전 결과를 지운다
@@ -51,19 +52,28 @@ export default function RecommendPanel({ results, onSubmit, onConditionsChange, 
             />
 
             <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-              <legend><Text weight="semibold">여행 시기</Text></legend>
+              <legend><Text weight="semibold">언제 가요?</Text></legend>
               <div style={row}>
-                {Object.keys(SEASON_MONTHS).map((s) => (
-                  <CheckboxInput key={s} label={s} value={seasons.includes(s)} onChange={(on) => change(setSeasons)(toggle(seasons, s, on))} />
+                {Object.entries(QUARTER_MONTHS).map(([q, ms]) => (
+                  <CheckboxInput key={q} label={`${q} (${monthsLabel(ms)})`} value={quarters.includes(q)} onChange={(on) => change(setQuarters)(toggle(quarters, q, on))} />
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+              <legend><Text weight="semibold">그곳은 그때 어떤 계절이면 좋아요?</Text> <Text type="supporting">그 달 평균 기온 기준</Text></legend>
+              <div style={row}>
+                {LOCAL_SEASONS.map((s) => (
+                  <CheckboxInput key={s} label={s} description={LOCAL_SEASON_HINT[s]} value={localSeasons.includes(s)} onChange={(on) => change(setLocalSeasons)(toggle(localSeasons, s, on))} />
                 ))}
               </div>
             </fieldset>
 
             <CheckboxInput label="우기 피하기" description="고른 시기에 우기인 달이 있으면 빼요" value={avoidRain} onChange={change(setAvoidRain)} />
             {/* 시기를 안 고르면 1년 중 한 달이라도 우기면 빠져서 결과가 너무 적어진다 */}
-            {avoidRain && !seasons.length && (
+            {avoidRain && !quarters.length && (
               <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0, padding: '8px 10px', borderRadius: 6, background: COLOR.noticeBg, border: `1px solid ${COLOR.noticeBorder}`, fontSize: 13 }}>
-                <Icon icon="info" size="sm" color="accent" /> 여행 시기를 고르면 더 정확해요
+                <Icon icon="info" size="sm" color="accent" /> 언제 가는지 고르면 더 정확해요
               </p>
             )}
 
@@ -88,7 +98,7 @@ export default function RecommendPanel({ results, onSubmit, onConditionsChange, 
       }
       footer={
         <LayoutFooter>
-          <Button label="추천 받기" variant="primary" width="100%" onClick={() => onSubmit({ maxHours, seasons, avoidRain, moods })} />
+          <Button label="추천 받기" variant="primary" width="100%" onClick={() => onSubmit({ maxHours, quarters, localSeasons, avoidRain, moods })} />
         </LayoutFooter>
       }
     />

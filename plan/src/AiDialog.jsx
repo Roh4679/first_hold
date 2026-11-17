@@ -7,7 +7,7 @@ import { ToggleButton } from '@astryxdesign/core/ToggleButton'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Text } from '@astryxdesign/core/Text'
-import { AI_KEYWORDS, AI_MAX_KEYWORDS, AI_TIME_RANGES, AI_DEFAULT_TIME } from './config.js'
+import { AI_KEYWORDS, AI_MAX_KEYWORDS, AI_TIME_RANGES, AI_DEFAULT_TIME, AI_PACES, AI_DEFAULT_PACE } from './config.js'
 import { AI_COUNTRIES, checkCity, buildPrompt } from './ai.js'
 import { dayLabel } from './time.js'
 import { COLOR } from '../../shared/tokens.js'
@@ -31,6 +31,7 @@ export default function AiDialog({ isOpen, plan, onAsk, onClose }) {
   const [city, setCity] = useState('')
   const [wants, setWants] = useState([])
   const [time, setTime] = useState(AI_DEFAULT_TIME)
+  const [pace, setPace] = useState(AI_DEFAULT_PACE)
   const source = useMemo(() => createStaticSource(ITEMS), [])
 
   const c = country?.auxiliaryData.country
@@ -43,7 +44,7 @@ export default function AiDialog({ isOpen, plan, onAsk, onClose }) {
     setCity('')
   }
   const toggleWant = (w, on) => setWants((list) => (on ? [...list, w] : list.filter((x) => x !== w)))
-  const ask = () => canAsk && onAsk(buildPrompt({ country: c.name, city, wants, time }, plan))
+  const ask = () => canAsk && onAsk(buildPrompt({ country: c.name, city, wants, time, pace }, plan))
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} width={480}>
@@ -107,7 +108,16 @@ export default function AiDialog({ isOpen, plan, onAsk, onClose }) {
           </div>
         </fieldset>
 
-        {/* 3. 활동 시간 */}
+        {/* 3. 일정 밀도 (빡빡하다는 의견이 있어 여유롭게를 고를 수 있게) */}
+        <fieldset style={section}>
+          <legend><Text weight="semibold">일정 밀도</Text></legend>
+          <SegmentedControl value={pace} onChange={setPace} label="일정 밀도">
+            {AI_PACES.map((p) => <SegmentedControlItem key={p.id} value={p.id} label={p.label} />)}
+          </SegmentedControl>
+          {pace === 'relaxed' && <Text type="supporting" style={{ fontSize: 13 }}>하루 3~4곳, 일정 사이에 쉬는 시간을 둬요</Text>}
+        </fieldset>
+
+        {/* 4. 활동 시간 */}
         <fieldset style={section}>
           <legend><Text weight="semibold">활동 시간</Text></legend>
           <SegmentedControl value={time} onChange={setTime} label="활동 시간">

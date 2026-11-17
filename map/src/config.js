@@ -24,6 +24,8 @@ export const RISK_COLORS = {
 }
 
 export const RAINY_MM = 150 // 월 강수량이 이 값 이상이면 우기
+// 현지 계절 = 그 달 평균 기온 (여행지 추천 '그곳 계절'). 여름 이 값 이상, 겨울 이 값 미만, 사이는 봄·가을
+export const LOCAL_SEASON_TEMP = { summer: 22, winter: 10 }
 
 // 기온 → 색 (사이는 선형 보간)
 export const TEMP_COLORS = [
