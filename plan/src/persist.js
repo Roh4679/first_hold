@@ -1,4 +1,4 @@
-// 일정표 자동 저장 (PLANNER_plan.md 3.8, 4장). 브라우저 localStorage에 표 여러 개(엑셀 시트처럼)를 한 묶음으로 저장한다
+// 일정표 자동 저장 (PLANNING_plan.md 3.8, 4장). 브라우저 localStorage에 표 여러 개(엑셀 시트처럼)를 한 묶음으로 저장한다
 // 표 하나: { startDate, days, endHour, memo, blocks, packing } — packing은 준비물 [{ id, text, packed }] / 묶음: { sheets: [{ id, name, plan }], activeId }
 import { DEFAULT_DAYS, DEFAULT_END_HOUR, MAX_DAYS, MAX_END_HOUR, BLOCK_COLORS, SLOT_MIN } from './config.js'
 import { clampText } from './packing.js'
@@ -41,7 +41,7 @@ const parse = (raw) => {
 
 // 다음 표 이름: 표 1, 표 2 … (지운 번호는 다시 쓰지 않고 가장 큰 번호 + 1)
 export function nextSheetName(sheets) {
-  const nums = sheets.map((s) => Number(/^표 (\d+)$/.exec(s.name)?.[1] ?? 0))
+  const nums = sheets.map((s) => Number(/^표 (\d+)(?: \(AI\))?$/.exec(s.name)?.[1] ?? 0)) // "표 3 (AI)"도 3번으로 센다
   return `표 ${Math.max(0, ...nums) + 1}`
 }
 

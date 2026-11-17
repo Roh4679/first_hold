@@ -15,7 +15,7 @@ function targetAt(x, y, offsetY) {
   return { kind: 'day', day: Number(col.dataset.planDay), start: snap(DAY_START_MIN + ((y - offsetY - top) / ROW_PX) * SLOT_MIN) }
 }
 
-// 블록 끌기 (PC 마우스 기준, PLANNER_plan.md 5장). drag = { id, x, y, offsetY, target } 이면 끄는 중
+// 블록 끌기 (PC 마우스 기준, PLANNING_plan.md 5장). drag = { id, x, y, offsetY, target } 이면 끄는 중
 // onDrop(id, target): 놓았을 때 (target이 null이면 표·보관함 밖이라 취소), onClick(block): 안 움직이고 뗐을 때
 export function useBlockDrag({ onDrop, onClick }) {
   const [drag, setDrag] = useState(null)

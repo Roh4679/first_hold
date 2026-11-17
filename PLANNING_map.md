@@ -474,7 +474,7 @@ trip_help_web/
 │   ├── VERIFY.md
 │   ├── scripts/               # update-rates.mjs(환율), check-risk.mjs(여행경보 비교), run-tests.mjs(npm test)
 │   └── src/                   # 아래 구조
-└── plan/src/                  # 일정표 짜기 (기획은 PLANNER_plan.md, 2026-11-12 main에 합침). map 코드를 가져다 쓸 수는 있지만 map은 plan을 가져다 쓰지 않는다
+└── plan/src/                  # 일정표 짜기 (기획은 PLANNING_plan.md, 2026-11-12 main에 합침). map 코드를 가져다 쓸 수는 있지만 map은 plan을 가져다 쓰지 않는다
     ├── PlanPage.jsx           # 전체 화면: 표 탭(엑셀 시트처럼 표 1, 표 2 …), 새 일정표·표 지우기, 자동 저장
     ├── PlanSheet.jsx          # 표 한 장: 날짜 입력, 보관함 | 표 | 메모, 끌기·미리보기, PNG
     ├── Timetable.jsx          # 표 (정시 실선, 30분 점선, 블록, 아래쪽 끝 손잡이, [+ 1시간])

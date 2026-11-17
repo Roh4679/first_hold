@@ -40,6 +40,7 @@ assert.equal(pk.packing[0].packed, false) // true가 아니면 안 챙김
 // 표 이름: 가장 큰 번호 + 1 (지운 번호는 다시 쓰지 않음)
 assert.equal(nextSheetName([]), '표 1')
 assert.equal(nextSheetName([{ name: '표 1' }, { name: '표 3' }]), '표 4')
+assert.equal(nextSheetName([{ name: '표 1' }, { name: '표 2 (AI)' }]), '표 3') // AI 표도 번호를 차지한다
 assert.deepEqual(newSheet([{ name: '표 1' }], '2026-11-12', 'x'), { id: 'x', name: '표 2', plan: emptyPlan('2026-11-12') })
 
 // 묶음 읽기: 깨진 표는 버리고, activeId가 없는 표면 첫 표

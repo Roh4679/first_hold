@@ -1,4 +1,4 @@
-// 일정표를 PNG로 저장 (PLANNER_plan.md 3.9). 화면 캡처가 아니라 데이터로 직접 그려서
+// 일정표를 PNG로 저장 (PLANNING_plan.md 3.9). 화면 캡처가 아니라 데이터로 직접 그려서
 // 화면에 다 안 보이는 긴 표·많은 날도 한 장에 전부 들어간다. 메모도 오른쪽에 같이 그린다
 import { BLOCK_COLORS, DAY_START_MIN, SLOT_MIN } from './config.js'
 import { slots, dayLabel, timeLabel } from './time.js'
@@ -142,17 +142,10 @@ export function drawPlan(plan, font) {
     ctx.stroke()
     ctx.fillStyle = c.border
     ctx.fillRect(x, y + 2, 4, h - 4)
-    const time = `${timeLabel(b.start)}~${timeLabel(b.start + b.duration)}`
+    // 이름만 (시간은 놓인 자리가 보여 준다, 화면과 같게)
     ctx.fillStyle = COLOR.text
     ctx.font = `bold 13px ${font}`
-    if (h < 40) {
-      ctx.fillText(fit(ctx, `${b.title}  ${time}`, w - 14), x + 9, y + h / 2)
-    } else {
-      ctx.fillText(fit(ctx, b.title, w - 14), x + 9, y + 12)
-      ctx.font = `11px ${font}`
-      ctx.fillStyle = COLOR.textSub
-      ctx.fillText(time, x + 9, y + 28)
-    }
+    ctx.fillText(fit(ctx, b.title, w - 14), x + 9, h < 40 ? y + h / 2 : y + 12)
   }
 
   // 메모 (준비물이 없으면 아래 끝까지)

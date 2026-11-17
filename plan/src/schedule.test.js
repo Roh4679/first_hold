@@ -1,4 +1,4 @@
-// 실행: node plan/src/schedule.test.js — 밀어내기 규칙 (PLANNER_plan.md 3.6)
+// 실행: node plan/src/schedule.test.js — 밀어내기 규칙 (PLANNING_plan.md 3.6)
 import assert from 'node:assert/strict'
 import { snap, placeBlock, resizeBlock, storeBlock, changeDays } from './schedule.js'
 

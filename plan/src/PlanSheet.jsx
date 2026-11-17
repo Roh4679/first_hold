@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { DateInput } from '@astryxdesign/core/DateInput'
+import { InternationalizationProvider } from '@astryxdesign/core/i18n'
+import koKR from '@astryxdesign/core/locales/ko-KR.generated.js'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
 import { useToast } from '@astryxdesign/core/Toast'
 import { TextArea } from '@astryxdesign/core/TextArea'
@@ -131,7 +133,10 @@ export default function PlanSheet({ initial: saved, name, onChange }) {
 
       {/* 여행 날짜: 출발일 + 며칠. 바꾸면 표가 바로 다시 그려진다 */}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12, padding: '12px 16px 0' }}>
-        <DateInput label="출발일" value={startDate} onChange={(v) => v && setStartDate(v)} width={180} />
+        {/* 날짜 칸만 한국어로: "2026년 11월 13일" (기본은 영어 "November 13, 2026") */}
+        <InternationalizationProvider locale="ko-KR" messages={{ 'ko-KR': koKR }}>
+          <DateInput label="출발일" value={startDate} onChange={(v) => v && setStartDate(v)} width={180} />
+        </InternationalizationProvider>
         <NumberInput label="며칠" value={days} onChange={changeDayCount} min={1} max={MAX_DAYS} width={100} />
         <Button label="PNG로 저장" variant="secondary" onClick={() => downloadPlanPng({ startDate, days, endHour, memo, blocks, packing }, name)} />
       </div>

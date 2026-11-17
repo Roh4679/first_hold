@@ -1,4 +1,4 @@
-// 일정 블록 계산 (PLANNER_plan.md 3.5·3.6). 화면과 분리한 순수 함수: 입력 배열을 고치지 않고 새 배열을 돌려준다
+// 일정 블록 계산 (PLANNING_plan.md 3.5·3.6). 화면과 분리한 순수 함수: 입력 배열을 고치지 않고 새 배열을 돌려준다
 // 블록: { id, title, color, day, start, duration } — day는 1부터, start는 그날 0시 기준 분, day가 null이면 보관함
 // 모든 함수는 { blocks, endHour, stored } 를 돌려준다. stored = 표 끝(최대 오전 6:00)을 넘어 보관함으로 옮긴 블록 id
 import { SLOT_MIN, DAY_START_MIN, MAX_END_HOUR } from './config.js'

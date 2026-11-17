@@ -2,9 +2,9 @@ import { BLOCK_COLORS } from './config.js'
 import { timeLabel, durationLabel } from './time.js'
 import { COLOR } from '../../shared/tokens.js'
 
-// 블록 한 개의 모양. 보관함과 표에서 같이 쓴다. 표 안이면 이름과 시간(10:00~11:30)을 함께 보여 준다
+// 블록 한 개의 모양. 보관함과 표에서 같이 쓴다. 표 안이면 이름만(시간은 놓인 자리가 보여 준다), 보관함이면 이름과 길이(1시간)
 // 마우스로 누르면 onPointerDown(끌기 시작, 안 움직이고 떼면 고치기), 키보드(Enter·Space)로 누르면 onEdit
-// compact: 30분짜리처럼 낮은 블록은 이름과 시간을 한 줄로
+// compact: 30분짜리처럼 낮은 블록은 한 줄로 (넘치면 …)
 export default function BlockCard({ block, onPointerDown, onEdit, compact, style }) {
   const c = BLOCK_COLORS[block.color] ?? BLOCK_COLORS[0]
   const placed = block.day != null
@@ -37,8 +37,9 @@ export default function BlockCard({ block, onPointerDown, onEdit, compact, style
         ...style,
       }}
     >
-      <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{block.title}</b>
-      <span style={{ fontSize: 11, color: COLOR.textSub, whiteSpace: 'nowrap' }}>{time}</span>
+      {/* 표 안의 높은 블록은 긴 이름을 여러 줄로 */}
+      <b style={placed && !compact ? { overflowWrap: 'anywhere' } : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{block.title}</b>
+      {!placed && <span style={{ fontSize: 11, color: COLOR.textSub, whiteSpace: 'nowrap' }}>{time}</span>}
     </button>
   )
 }
