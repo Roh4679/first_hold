@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>장비와 준비 — 첫 홀드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <div class="page-head wrap"><h1>가방 싸기</h1></div>
+    <section class="wrap">
+      <p class="hint">장비를 눌러 가방에 담아 보세요.</p>
+      <div class="pack">
+        <div id="gear" class="gear-items"></div>
+        <div class="bag">
+          <div id="bag-art"></div>
+          <progress id="progress" value="0" max="1" aria-label="준비 진행률"></progress>
+          <p id="progress-text" aria-live="polite"></p>
+        </div>
+        <div id="gear-info" class="bubble" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/gear.js"></script>
+</body>
+</html>

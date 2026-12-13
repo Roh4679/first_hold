@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팁 게시판 — 첫 홀드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <div class="page-head wrap"><h1>팁 게시판</h1></div>
+
+    <section class="wrap">
+      <div id="auth" class="bubble">
+        <form id="login-form" hidden>
+          <label>아이디<input name="username" autocomplete="username" maxlength="20" required></label>
+          <label>비밀번호<input name="password" type="password" autocomplete="current-password" maxlength="100" required></label>
+          <button class="btn" type="submit">로그인</button>
+          <p class="dim">체험용 계정: test / test1234</p>
+        </form>
+        <div id="welcome" hidden>
+          <strong id="welcome-text"></strong>
+          <button id="logout" class="btn btn-ghost" type="button">로그아웃</button>
+        </div>
+        <p id="auth-message" class="bad-text" role="alert"></p>
+      </div>
+
+      <p id="login-hint" class="hint" hidden>로그인하면 글을 남길 수 있어요</p>
+      <details id="writer" class="writer" hidden>
+        <summary class="btn">+ 글쓰기</summary>
+        <form id="post-form">
+          <label>카테고리<select name="category"><option>질문</option><option>팁</option><option>후기</option></select></label>
+          <label>내용<textarea name="content" rows="4" minlength="5" maxlength="300" required></textarea></label>
+          <div class="form-foot">
+            <span id="count" class="dim">0 / 300</span>
+            <button class="btn" type="submit">등록</button>
+          </div>
+          <p id="form-message" role="status"></p>
+        </form>
+      </details>
+
+      <div id="tabs" class="tabs" role="group" aria-label="카테고리 필터">
+        <button type="button" data-category="" aria-pressed="true">전체</button>
+        <button type="button" data-category="질문" aria-pressed="false">질문</button>
+        <button type="button" data-category="팁" aria-pressed="false">팁</button>
+        <button type="button" data-category="후기" aria-pressed="false">후기</button>
+      </div>
+      <div id="posts" class="post-list"></div>
+    </section>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/community.js"></script>
+</body>
+</html>

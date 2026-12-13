@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>첫 홀드 — 클라이밍 입문자 가이드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <section class="home-wall">
+      <div class="wrap">
+        <h1>처음 잡는 홀드,<br>제대로 잡자</h1>
+        <a class="btn" href="learn.html">입문 가이드 시작하기</a>
+        <nav class="route" aria-label="코스">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 86 C 20 60, 30 80, 38 58 S 52 55, 62 36 S 80 38, 86 12"/></svg>
+          <span class="tape start" aria-hidden="true">START</span>
+          <span class="tape top" aria-hidden="true">TOP</span>
+          <a class="blob h-red" style="--x:12%;--y:82%" href="learn.html">알아보기<small data-count="terms"></small></a>
+          <a class="blob h-yellow" style="--x:38%;--y:58%" href="gear.html">장비<small data-count="gear"></small></a>
+          <a class="blob h-blue" style="--x:62%;--y:36%" href="technique.html">기술<small data-count="techniques"></small></a>
+          <a class="blob h-purple" style="--x:84%;--y:14%" href="etiquette.html">매너<small data-count="etiquette"></small></a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="wrap tip-row">
+      <button id="tip-refresh" class="tip-hold" type="button" aria-label="다른 팁 보기">TIP<br>↻</button>
+      <div id="tip" class="bubble" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap">
+      <h2>방금 올라온 이야기</h2>
+      <div id="recent" class="notes"></div>
+      <p><a class="more" href="community.html">게시판 가기 →</a></p>
+    </section>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

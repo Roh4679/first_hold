@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>클라이밍 알아보기 — 첫 홀드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <div class="page-head wrap"><h1>클라이밍 알아보기</h1></div>
+    <div data-panels>
+      <section id="types" class="wrap" data-tab="종류·용어">
+        <h2 class="sr-only">클라이밍의 종류</h2>
+        <div id="type-scenes" class="scenes"></div>
+        <h2 class="sub">용어</h2>
+        <div class="deck-tools">
+          <input id="term-search" class="search" type="search" placeholder="용어 검색" aria-label="용어 검색">
+          <button type="button" class="round" data-scroll="-1" aria-label="이전 용어">←</button>
+          <button type="button" class="round" data-scroll="1" aria-label="다음 용어">→</button>
+        </div>
+        <div id="terms" class="deck"></div>
+      </section>
+      <section id="grades-panel" class="wrap" data-tab="난이도">
+        <h2 class="sr-only">난이도</h2>
+        <div id="grades" class="grade-chart"></div>
+        <p id="grade-info" class="bubble" aria-live="polite">막대를 눌러 보세요.</p>
+        <p class="dim">색깔 순서는 암장마다 달라요.</p>
+      </section>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/type-scenes.js"></script>
+  <script src="js/learn.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>기본 기술 — 첫 홀드</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:,">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <div class="page-head wrap"><h1>기본 기술</h1></div>
+    <div data-panels>
+      <section id="holds" class="wrap" data-tab="홀드 잡기·밟기">
+        <h2 class="sr-only">홀드 알아보기</h2>
+        <div id="holds-viewer"></div>
+      </section>
+      <section id="skills" class="wrap" data-tab="기본 동작">
+        <h2 class="sr-only">기본 동작 5가지</h2>
+        <div id="basics"></div>
+      </section>
+      <section id="tech" class="wrap" data-tab="기술">
+        <h2 class="sr-only">분류별 기술</h2>
+        <div id="techniques"></div>
+      </section>
+    </div>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/climber-anim.js"></script>
+  <script src="js/foot-art.js"></script>
+  <script src="js/technique.js"></script>
+  <script type="module" src="js/holds3d.js"></script>
+</body>
+</html>
