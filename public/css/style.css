@@ -113,7 +113,7 @@ summary { cursor: pointer; color: var(--primary); font-weight: 800; }
 .quiz { text-align: center; max-width: 640px; margin-inline: auto; }
 .question { font-size: 1.3rem; font-weight: 800; }
 .ox-row { display: flex; justify-content: center; gap: 24px; }
-.ox { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--line); background: var(--bg); color: var(--text); font: 900 2.6rem inherit; font-family: inherit; cursor: pointer; }
+.ox { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--line); background: var(--bg); color: var(--text); font-family: inherit; font-size: 2.6rem; font-weight: 900; cursor: pointer; }
 .ox:hover:not(:disabled) { border-color: var(--primary); }
 .ox:disabled { cursor: default; opacity: .4; }
 .ox.correct, .ox.wrong { opacity: 1; }
